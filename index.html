@@ -98,6 +98,7 @@ button .ic{filter:brightness(0) invert(1)}
     <div class="big"><b id="days">0</b><small id="dl">يوم من الحب</small></div>
     <p class="break" id="brk"></p>
   </div>
+  <div class="card hide" id="ann"><h2>العد التنازلي للذكرى</h2><div class="big" style="margin:8px 0"><b id="adays" style="font-size:44px">0</b><small id="alabel"></small></div><p class="break" id="adate"></p></div>
   <div class="card"><h2>رسالة ليك <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f8b6cf" d="M2 5h20v14H2z"/><path fill="none" stroke="#ec4f8b" stroke-width="2" d="M2 6l10 8 10-8"/></svg></h2><div class="msg" id="m"></div></div>
   <div class="card"><h2>خط الحكاية</h2><ul class="tl" id="tl"></ul></div>
   <a class="btn alt" id="mine" href="#">اعمل هدية زي دي</a>
@@ -179,6 +180,15 @@ function show(g){
     y=Math.floor(tot/12);mo=tot%12;var dd=Math.round((today-addM(g.d,tot))/864e5);
     var parts=[];if(y)parts.push(nf(y)+(y==1?" سنة":" سنين"));if(mo)parts.push(nf(mo)+(mo==1?" شهر":" شهور"));if(dd)parts.push(nf(dd)+" يوم");
     $("brk").textContent="يعني "+parts.join(" و ");
+  }
+
+  if(diff>=1){
+    var k=1;while(addM(g.d,12*k)<today)k++;
+    var an=addM(g.d,12*k),left=Math.round((an-today)/864e5);
+    $("ann").classList.remove("hide");
+    if(left===0){$("adays").textContent="النهاردة";$("alabel").textContent="ذكراكم السنوية رقم "+nf(k)}
+    else{$("adays").textContent=nf(left);$("alabel").textContent=(left==1?"يوم":left==2?"يومين":left<=10?"أيام":"يوم")+" على ذكراكم السنوية رقم "+nf(k)}
+    $("adate").textContent=fmt(an);
   }
   var tl=$("tl");var items=[{t:"بداية الحكاية",ms:st}];
   [100,200,300,500,1000,1500,2000,3000].forEach(function(n){items.push({t:nf(n)+" يوم مع بعض",ms:st+n*864e5})});
