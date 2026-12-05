@@ -49,6 +49,9 @@ h2{font-size:18px;color:var(--deep);margin:0 0 12px;text-align:center}
 .links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .links a{padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--deep);text-decoration:none;font-weight:700;font-size:14px}
 .note{font-size:12px;color:var(--mute);text-align:center;margin-top:10px}
+.opt{margin-top:20px;padding-top:14px;border-top:1px dashed #f6c6d8}
+.opt-h{font-size:14px;font-weight:700;color:var(--mute);margin:0;text-align:center}
+.tag{font-size:11px;background:var(--soft);color:var(--deep);border-radius:999px;padding:2px 8px;font-weight:700;margin-inline-start:4px}
 .hide{display:none}
 .linkbox{direction:ltr;text-align:left;font-size:13px}
 .ic{width:1em;height:1em;vertical-align:-.15em;display:inline-block}
@@ -82,9 +85,15 @@ button .ic{filter:brightness(0) invert(1)}
   <div class="card hide" id="done">
     <h2>هديتك جاهزة <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ec4f8b" d="M3 21l5-14 9 9z"/><circle cx="16" cy="6" r="1.6" fill="#f8b6cf"/><circle cx="20" cy="11" r="1.4" fill="#ec4f8b"/><circle cx="11" cy="3.5" r="1.2" fill="#ec4f8b"/></svg></h2>
     <input id="out" class="linkbox" readonly>
-    <button type="button" id="short">انسخ لينك قصير</button>
-    <button type="button" id="copy" class="alt">انسخ اللينك الطويل</button>
-    <p class="note" id="smsg">اللينك القصير بيعدي على خدمة is.gd المجانية عشان تقصّره، يعني هي بتشوف محتوى الهدية. لو مش عايز، استخدم الطويل.</p>
+    <button type="button" id="copy">انسخ اللينك</button>
+    <p class="note">ده لينك الهدية نفسه.</p>
+    <div class="opt">
+      <p class="opt-h">لينك قصير <span class="tag">اختياري</span></p>
+      <button type="button" id="short" class="alt">قصّر اللينك بـ is.gd</button>
+      <input id="sout" class="linkbox hide" readonly>
+      <p class="note" id="sstatus"></p>
+      <p class="note">أي حد معاه اللينك، طويل أو قصير، يقدر يفتح الهدية ويبعتها لغيره. خدمة is.gd بتخزّن اللينك الطويل اللي بتحوّل عليه.</p>
+    </div>
     <a class="btn alt" id="wa" target="_blank" rel="noopener">ابعته على واتساب</a>
     <a class="btn alt" id="peek">شوف الهدية</a>
     <p class="note">كل الهدية جوه اللينك نفسه. مفيش حساب ولا بيانات متخزنة عندنا.</p>
@@ -137,31 +146,30 @@ $("make").onclick=function(){
   $("done").scrollIntoView({behavior:"smooth"});
 };
 $("peek").onclick=function(){setTimeout(function(){location.reload()},50)};
+function copyText(txt){var ok=false;try{var t=document.createElement("textarea");t.value=txt;t.style.position="fixed";t.style.top="-1000px";document.body.appendChild(t);t.select();t.setSelectionRange(0,9999);ok=document.execCommand("copy");document.body.removeChild(t)}catch(e){}
+  if(!ok&&navigator.clipboard){try{navigator.clipboard.writeText(txt);ok=true}catch(e){}}return ok}
 $("copy").onclick=function(){
-  var o=$("out");if(o.dataset.long)o.value=o.dataset.long;o.focus();o.select();o.setSelectionRange(0,9999);
-  var ok=false;try{ok=document.execCommand("copy")}catch(e){}
-  if(!ok&&navigator.clipboard){navigator.clipboard.writeText(o.value);ok=true}
-  $("copy").textContent=ok?"اتنسخ":"اضغط مطولا على اللينك وانسخه";
+  var o=$("out");var long=o.dataset.long||o.value;var b=$("copy");
+  var ok=copyText(long);
+  b.textContent=ok?"\u0627\u062a\u0646\u0633\u062e":"\u0627\u0636\u063a\u0637 \u0645\u0637\u0648\u0644\u0627 \u0639\u0644\u0649 \u0627\u0644\u0644\u064a\u0646\u0643 \u0648\u0627\u0646\u0633\u062e\u0647";
+  setTimeout(function(){b.textContent="\u0627\u0646\u0633\u062e \u0627\u0644\u0644\u064a\u0646\u0643"},2500);
 };
-
-function copyText(txt){var o=$("out");var old=o.value;o.value=txt;o.focus();o.select();o.setSelectionRange(0,9999);var ok=false;try{ok=document.execCommand("copy")}catch(e){}if(!ok&&navigator.clipboard){try{navigator.clipboard.writeText(txt);ok=true}catch(e){}}return ok}
 $("short").onclick=function(){
   var long=$("out").dataset.long||$("out").value;$("out").dataset.long=long;
-  var b=$("short");b.textContent="بيقصّر...";b.disabled=true;
+  var b=$("short");b.textContent="\u0628\u064a\u0642\u0635\u0651\u0631...";b.disabled=true;$("sstatus").textContent="";
   var ctl=new AbortController();var tm=setTimeout(function(){ctl.abort()},8000);
   fetch("https://is.gd/create.php?format=json&url="+encodeURIComponent(long),{signal:ctl.signal}).then(function(r){return r.json()}).then(function(j){
     clearTimeout(tm);
     if(!j||!j.shorturl||j.shorturl.indexOf("https://is.gd/")!==0)throw new Error("bad");
     var ok=copyText(j.shorturl);
-    $("out").value=j.shorturl;
-    $("wa").href="https://wa.me/?text="+encodeURIComponent("عملتلك هدية، افتحها:\n"+j.shorturl);
-    $("smsg").textContent=ok?"اتنسخ اللينك القصير.":"ده اللينك القصير، اضغط مطولا على الخانة وانسخه.";
-    b.textContent="انسخ لينك قصير";b.disabled=false;
+    var s=$("sout");s.value=j.shorturl;s.classList.remove("hide");
+    $("wa").href="https://wa.me/?text="+encodeURIComponent("\u0639\u0645\u0644\u062a\u0644\u0643 \u0647\u062f\u064a\u0629\u060c \u0627\u0641\u062a\u062d\u0647\u0627:\n"+j.shorturl);
+    $("sstatus").textContent=ok?"\u0627\u062a\u0646\u0633\u062e \u0627\u0644\u0644\u064a\u0646\u0643 \u0627\u0644\u0642\u0635\u064a\u0631.":"\u062f\u0647 \u0627\u0644\u0644\u064a\u0646\u0643 \u0627\u0644\u0642\u0635\u064a\u0631\u060c \u0627\u0636\u063a\u0637 \u0645\u0637\u0648\u0644\u0627 \u0639\u0644\u064a\u0647 \u0648\u0627\u0646\u0633\u062e\u0647.";
+    b.textContent="\u0642\u0635\u0651\u0631 \u0627\u0644\u0644\u064a\u0646\u0643 \u0628\u0640 is.gd";b.disabled=false;
   }).catch(function(){
     clearTimeout(tm);
-    var ok=copyText(long);$("out").value=long;
-    $("smsg").textContent=ok?"معرفناش نقصّر دلوقتي. نسخنا اللينك الطويل بدلا منه.":"معرفناش نقصّر. انسخ اللينك الطويل من الخانة.";
-    b.textContent="انسخ لينك قصير";b.disabled=false;
+    $("sstatus").textContent="\u0645\u0639\u0631\u0641\u0646\u0627\u0634 \u0646\u0642\u0635\u0651\u0631 \u062f\u0644\u0648\u0642\u062a\u064a. \u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0644\u064a\u0646\u0643 \u0627\u0644\u0644\u064a \u0641\u0648\u0642.";
+    b.textContent="\u0642\u0635\u0651\u0631 \u0627\u0644\u0644\u064a\u0646\u0643 \u0628\u0640 is.gd";b.disabled=false;
   });
 };
 function utc(s){var p=s.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2])}
